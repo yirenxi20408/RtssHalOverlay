@@ -1,0 +1,64 @@
+# Build outputs
+bin/
+obj/
+Release/
+Debug/
+x64/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.tlog
+*.recipe
+*.lastbuildstate
+*.pch
+*.idb
+*.suo
+*.user
+*.aps
+*.ncb
+*.opendb
+*.VC.db
+
+# Binaries and packages
+*.exe
+*.dll
+*.sys
+*.msi
+*.zip
+*.7z
+*.rar
+*.cab
+
+# Visual Studio
+.vs/
+.vscode/
+*.sln.docstates
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Logs
+*.log
+
+# Do not vendor third-party SDKs or RTSS installation
+RivaTuner Statistics Server/
+RTSSSetup*.exe
+nvapi-main/
+nvapi-main.zip
+OverlayEditor.dll
+OverlayEditor.cfg
+OverlayEditor_Delivery/
+
+# Local release staging (the zip is uploaded to GitHub Releases, not committed)
+_release/
+release/
+
+# Scratch
+_tmp/
+*.tmp
+*.bak

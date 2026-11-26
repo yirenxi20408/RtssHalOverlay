@@ -1,0 +1,7 @@
+[Settings]
+Layout=GameStats.ovl
+SharedMemoryEnabled=1
+SharedJsonEnabled=0
+SharedJsonPath=
+SharedJsonIntervalMs=1000
+SharedMemoryIntervalMs=100

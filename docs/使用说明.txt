@@ -1,0 +1,125 @@
+RtssHalOverlay v1.10.0 —— 安装说明
+=====================================
+
+这是什么
+--------
+RTSS（RivaTuner Statistics Server）OverlayEditor 插件的修改版。
+保留原来的 OSD 显示功能，额外把 CPU / GPU / 内存 / 帧率等硬件监控数据
+写成共享内存 "RTSSHalSharedMemory"，让外部程序可以直接读取。
+
+注意：它不能单独运行，必须先安装 RTSS 7.3.x。
+     这是 32 位（x86）插件，64 位 DLL 无法被 RTSS 加载。
+
+
+包里的文件
+----------
+RtssHalOverlay.dll      插件本体（32 位）
+RtssHalOverlay.cfg      配置文件，必须和 DLL 放在同一目录
+SharedMemoryTest.exe    验证工具，读取共享内存并打印内容
+文件校验.txt            SHA256 校验值
+使用说明.txt            本文件
+
+
+安装步骤
+--------
+1) 找到 RTSS 插件目录，默认是：
+   C:\Program Files (x86)\RivaTuner Statistics Server\Plugins\Client\
+
+   找不到的话：打开 RTSS 主界面 → Setup → Plugins 标签页 → 点 "..." 按钮，
+   会直接弹出这个目录。
+
+2) 把 RtssHalOverlay.dll 和 RtssHalOverlay.cfg 复制进去（需要管理员权限）。
+
+3) 打开 RTSS → Setup → Plugins 标签页：
+   - 取消勾选  OverlayEditor
+   - 勾选      RtssHalOverlay
+   两个不能同时启用，否则覆盖层会画两遍。
+
+4) 重启 RTSS（托盘图标右键 → 退出，再重新打开）。
+
+
+验证
+----
+在本目录下打开 PowerShell，执行：
+
+   .\SharedMemoryTest.exe 3
+
+正常输出类似：
+
+   [0] sig=0x5348414C ver=0x00010001 seq=36 update=... pid=1234 count=113 qpc=...
+        fps=144.02 frametime=6.943 ms
+        cpu.load=23.45 %
+        gpu.temp=64.00 C
+        gpu.power=310.25 W
+        [00] GPU.Core.Clock    = 2610.000 MHz
+        ...
+
+判断标准：
+   sig=0x5348414C        签名正确
+   ver=0x00010001        版本正确
+   count 不为 0          有指标数据（开发机实测 113 条，随显卡浮动）
+   seq 是偶数            数据稳定，不是写了一半
+
+   "OpenFileMapping failed" = 插件没加载 / 没启用 / 没重启 RTSS
+
+
+常见问题
+--------
+Q: 插件列表里看不到 RtssHalOverlay
+   - 文件放错目录了，必须是 Plugins\Client\，不是 Plugins\
+   - RTSS 没重启
+   - DLL 不是 32 位（64 位会被静默忽略）
+   - 缺 VC++ 2015-2022 运行库（mfc140.dll / VCRUNTIME140.dll / MSVCP140.dll）
+
+Q: 能读到数据但指标很少或全是 0
+   - NVIDIA 驱动太旧，NVAPI 初始化失败
+   - 没有游戏在运行时 frame 段本来就是空的，但 CPU / GPU 传感器指标应该正常
+   - 部分传感器需要管理员身份才能读，试试用管理员启动 RTSS
+
+Q: 游戏里 FPS 恒 0
+   - 先确认原版 OverlayEditor 单独启用时是否正常，如果原版正常而本插件不正常，
+     请到仓库提 issue 并附上 RTSS 版本号、显卡型号、驱动版本
+
+Q: 会不会被反作弊判定为外挂
+   本插件只在 RTSS 插件体系内工作，不修改游戏进程、不注入游戏、不读写游戏内存。
+   但 RTSS 叠加层本身在部分游戏/赛事里是被禁的，是否可用请自行判断，风险自负。
+
+
+卸载 / 恢复原状
+---------------
+1) 删除 Plugins\Client\ 下的 RtssHalOverlay.dll 和 RtssHalOverlay.cfg
+2) RTSS → Setup → Plugins，重新勾选 OverlayEditor
+3) 重启 RTSS
+
+原版 OverlayEditor.dll 没有被删除或修改，直接勾回来即可。
+本插件不写注册表、不装服务。唯一可能的残留是 JSON 输出文件
+（默认关闭）：%LOCALAPPDATA%\LibrePanel\hal.json
+
+
+配置说明
+--------
+RtssHalOverlay.cfg 内容：
+
+   [Settings]
+   Layout=GameStats.ovl              启动时加载的 OSD 布局
+   SharedMemoryEnabled=1             是否创建共享内存映射
+   SharedJsonEnabled=0               是否额外写 JSON 文件（默认关闭）
+   SharedJsonPath=                   留空则用 %LOCALAPPDATA%\LibrePanel\hal.json
+   SharedJsonIntervalMs=1000         JSON 写入间隔
+   SharedMemoryIntervalMs=100        共享内存刷新间隔，最小 50
+
+改完需要重启 RTSS。
+
+
+重要声明
+--------
+本 DLL 是基于 RTSS OverlayEditor 修改后编译的衍生二进制，文件属性里仍保留
+"Copyright (c) 2020-2024 by Alexey Nicolaychuk aka Unwinder"。
+原作者未授权本次再分发，本项目也没有取得任何许可。
+
+  - 该 DLL 不受仓库 MIT 许可证覆盖
+  - 按现状提供，没有任何担保
+  - 有缺陷可能导致 RTSS 崩溃，请自行评估风险
+  - 商用或二次分发前请自行判断，风险自负
+
+源码部分（共享内存导出、测试工具、文档）按 MIT 发布。

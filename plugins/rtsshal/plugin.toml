@@ -1,0 +1,8 @@
+[plugin]
+name = "rtsshal"
+api = 1
+version = "0.1.0"
+description = "Read RTSS OverlayEditor HAL shared memory and publish normalized sensor keys."
+
+[entry-points."libre_panel.sensors"]
+rtsshal = "rtsshal.provider:RtssHalProvider"
